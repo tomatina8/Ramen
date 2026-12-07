@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ドタバタラーメン店物語</title>
+<style>
+  :root {
+    --bg: #F5EFE6;
+    --surface: #FBF8F3;
+    --ink: #2B2420;
+    --ink-muted: #665B54;
+    --accent: #8F3A2B;
+    --accent-dark: #702B1F;
+    --gold: #B68443;
+    --border: rgba(43, 36, 32, 0.18);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100dvh;
+    touch-action: manipulation;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 6px 20px rgba(43, 36, 32, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--ink);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+    padding: 10px 14px;
+    min-height: 48px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-help {
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 0.88rem;
+    border-color: var(--border);
+    background: var(--bg);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--surface);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+  }
+
+  .btn-dark {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+  }
+
+  .btn-dark:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  .btn-sub {
+    background: var(--bg);
+    border-color: var(--border);
+    color: var(--ink);
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  .panel {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .howto-title {
+    margin: 0 0 8px 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .howto-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.93rem;
+    line-height: 1.7;
+  }
+
+  .howto-lines li + li {
+    margin-top: 4px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 4px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    display: block;
+  }
+
+  .stat-value {
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .stat-value.warning {
+    color: var(--accent);
+  }
+
+  .stat-value.combo-hot {
+    color: var(--gold);
+  }
+
+  .order-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .order-card.side-mode {
+    border-color: var(--accent);
+    background: #F3E8E2;
+  }
+
+  .order-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .order-heading {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .order-card.side-mode .order-heading {
+    color: var(--accent);
+  }
+
+  .order-timer-text {
+    font-size: 0.84rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold);
+  }
+
+  .order-timer-text.late {
+    color: var(--accent);
+  }
+
+  .order-bar-track {
+    position: relative;
+    height: 8px;
+    background: rgba(43, 36, 32, 0.12);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .order-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--gold);
+    transition: width 0.05s linear, background-color 0.2s ease;
+  }
+
+  .order-bar-fill.normal {
+    background: var(--ink-muted);
+  }
+
+  .order-bar-fill.late {
+    background: var(--accent);
+  }
+
+  .order-bar-mark {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 30%;
+    width: 2px;
+    background: var(--surface);
+    opacity: 0.85;
+  }
+
+  .order-bar-mark.hidden {
+    display: none;
+  }
+
+  .order-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 36px;
+    align-items: center;
+  }
+
+  .order-tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 5px 11px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .order-tag-count {
+    color: var(--accent);
+    font-size: 0.96rem;
+  }
+
+  .order-tag.side-tag {
+    border-color: var(--accent);
+    color: var(--accent);
+    padding: 5px 12px;
+    font-size: 0.94rem;
+  }
+
+  .bowl-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 0;
+  }
+
+  .stage-svg {
+    width: 196px;
+    height: 146px;
+    display: block;
+  }
+
+  .stage-svg.hidden {
+    display: none;
+  }
+
+  .topping-unit,
+  .side-unit {
+    opacity: 0;
+    transform-origin: center;
+    transform: scale(0.84);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+
+  .topping-unit.visible,
+  .side-unit.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .feedback {
+    min-height: 26px;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .feedback.bonus {
+    color: var(--gold);
+  }
+
+  .feedback.ok {
+    color: var(--ink);
+  }
+
+  .feedback.penalty {
+    color: var(--accent);
+  }
+
+  .control-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .control-block.hidden {
+    display: none;
+  }
+
+  .toppings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .btn-topping {
+    min-height: 54px;
+    font-size: 0.98rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+  }
+
+  .btn-topping .count-badge {
+    min-width: 44px;
+    text-align: right;
+    font-size: 0.86rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+  }
+
+  .btn-topping.selected {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+  }
+
+  .btn-topping.selected .count-badge {
+    color: var(--gold);
+  }
+
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 10px;
+  }
+
+  .btn-serve {
+    min-height: 54px;
+    font-size: 1.02rem;
+    letter-spacing: 0.05em;
+  }
+
+  .side-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .btn-side {
+    min-height: 54px;
+    font-size: 0.98rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--ink);
+  }
+
+  .btn-side .side-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .btn-side.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--surface);
+  }
+
+  .btn-side.selected .side-badge {
+    color: var(--surface);
+  }
+
+  .btn-side.hidden {
+    display: none;
+  }
+
+  .result-score-box {
+    text-align: center;
+    padding: 14px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .result-score-label {
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .result-score-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.25;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .share-preview-wrap {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .share-preview-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  .share-status {
+    min-height: 20px;
+    margin: 0;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .end-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(43, 36, 32, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 12px 32px rgba(43, 36, 32, 0.25);
+  }
+
+  .modal-note {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 400px) {
+    body {
+      padding: 8px;
+    }
+    .app {
+      padding: 12px;
+      gap: 10px;
+    }
+    .stage-svg {
+      width: 172px;
+      height: 128px;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="app" aria-label="ドタバタラーメン店物語">
+    <header class="header">
+      <h1 class="title">ドタバタラーメン店物語</h1>
+      <button type="button" id="btnHelp" class="btn btn-help">遊び方</button>
+    </header>
+
+    <!-- 開始画面 -->
+    <section id="screenStart" class="screen active" aria-label="開始画面">
+      <div class="panel">
+        <h2 class="howto-title">遊び方</h2>
+        <ul class="howto-lines">
+          <li>1. 注文通りに4種の具材（同一最大3個）を選び、制限時間30秒内で提供します。</li>
+          <li>2. 3秒以内の早出しでボーナス点と1秒追加、10秒超過（2000点以上は5秒）で減点し次の客へ移ります。</li>
+          <li>3. 700点以上で追加注文（1200点以上で4種・最大2点）を2秒以内に成功すると加点と3秒追加されます。</li>
+        </ul>
+      </div>
+      <button type="button" id="btnStart" class="btn btn-primary btn-serve">開店する</button>
+    </section>
+
+    <!-- プレイ画面 -->
+    <section id="screenPlay" class="screen" aria-label="プレイ画面">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">残り時間</span>
+          <span id="statTime" class="stat-value">30.0秒</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">スコア</span>
+          <span id="statScore" class="stat-value">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">提供数</span>
+          <span id="statServed" class="stat-value">0杯</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">連続成功</span>
+          <span id="statCombo" class="stat-value">0連続</span>
+        </div>
+      </div>
+
+      <div id="orderCard" class="order-card" aria-live="polite">
+        <div class="order-head">
+          <span id="orderNumber" class="order-heading">第1杯目のご注文</span>
+          <span id="orderElapsed" class="order-timer-text">経過 0.0秒（早出し圏内）</span>
+        </div>
+        <div class="order-bar-track" aria-hidden="true">
+          <div id="orderBarFill" class="order-bar-fill"></div>
+          <div id="orderBarMark" class="order-bar-mark" title="3秒早出しライン"></div>
+        </div>
+        <div id="orderTags" class="order-tags"></div>
+      </div>
+
+      <div class="bowl-stage">
+        <!-- 醤油ラーメン丼 SVG -->
+        <svg id="svgBowl" class="stage-svg" viewBox="0 0 220 170" role="img" aria-label="醤油ラーメンの丼">
+          <ellipse cx="110" cy="148" rx="76" ry="13" fill="rgba(43,36,32,0.12)"></ellipse>
+          <path d="M24 68 C24 130 58 152 110 152 C162 152 196 130 196 68 Z" fill="#2B2420"></path>
+          <path d="M74 144 L146 144 L140 156 L80 156 Z" fill="#2B2420"></path>
+          <ellipse cx="110" cy="68" rx="86" ry="44" fill="#FBF8F3" stroke="#2B2420" stroke-width="4"></ellipse>
+          <ellipse cx="110" cy="68" rx="78" ry="38" fill="none" stroke="#8F3A2B" stroke-width="2.5"></ellipse>
+          <ellipse cx="110" cy="70" rx="73" ry="34" fill="#7D4325"></ellipse>
+          <ellipse cx="110" cy="70" rx="66" ry="29" fill="#8E4E2B"></ellipse>
+          <path d="M58 72 Q82 56 110 70 T162 70" fill="none" stroke="#E8C98F" stroke-width="4.5" stroke-linecap="round"></path>
+          <path d="M64 80 Q92 64 118 78 T156 78" fill="none" stroke="#DFBA76" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M72 64 Q96 54 124 64 T152 64" fill="none" stroke="#E8C98F" stroke-width="3.5" stroke-linecap="round"></path>
+
+          <!-- 海苔（1〜3枚） -->
+          <g class="topping-unit" data-svg-topping="nori" data-level="1">
+            <polygon points="52,28 80,22 86,62 58,66" fill="#2B2420" stroke="#F5EFE6" stroke-width="1"></polygon>
+          </g>
+          <g class="topping-unit" data-svg-topping="nori" data-level="2">
+            <polygon points="72,24 100,20 105,58 77,62" fill="#3A312B" stroke="#F5EFE6" stroke-width="1"></polygon>
+          </g>
+          <g class="topping-unit" data-svg-topping="nori" data-level="3">
+            <polygon points="92,22 120,21 122,57 95,59" fill="#2B2420" stroke="#F5EFE6" stroke-width="1"></polygon>
+          </g>
+
+          <!-- メンマ（1〜3盛り） -->
+          <g class="topping-unit" data-svg-topping="menma" data-level="1">
+            <rect x="122" y="45" width="32" height="8" rx="3" transform="rotate(12 138 49)" fill="#C99A58" stroke="#6E4C20" stroke-width="1.2"></rect>
+          </g>
+          <g class="topping-unit" data-svg-topping="menma" data-level="2">
+            <rect x="128" y="56" width="34" height="8" rx="3" transform="rotate(20 145 60)" fill="#B68443" stroke="#6E4C20" stroke-width="1.2"></rect>
+          </g>
+          <g class="topping-unit" data-svg-topping="menma" data-level="3">
+            <rect x="116" y="61" width="32" height="8" rx="3" transform="rotate(6 132 65)" fill="#D2A668" stroke="#6E4C20" stroke-width="1.2"></rect>
+          </g>
+
+          <!-- チャーシュー（1〜3枚） -->
+          <g class="topping-unit" data-svg-topping="chashu" data-level="1">
+            <ellipse cx="76" cy="78" rx="22" ry="13" fill="#C98A74" stroke="#702B1F" stroke-width="2.2"></ellipse>
+            <path d="M60 78 Q76 70 92 78" fill="none" stroke="#F5EFE6" stroke-width="2" opacity="0.75"></path>
+          </g>
+          <g class="topping-unit" data-svg-topping="chashu" data-level="2">
+            <ellipse cx="90" cy="87" rx="22" ry="13" fill="#B87660" stroke="#702B1F" stroke-width="2.2"></ellipse>
+            <path d="M74 87 Q90 79 106 87" fill="none" stroke="#F5EFE6" stroke-width="1.8" opacity="0.7"></path>
+          </g>
+          <g class="topping-unit" data-svg-topping="chashu" data-level="3">
+            <ellipse cx="66" cy="89" rx="20" ry="12" fill="#C98A74" stroke="#702B1F" stroke-width="2"></ellipse>
+            <path d="M52 89 Q66 82 80 89" fill="none" stroke="#F5EFE6" stroke-width="1.7" opacity="0.7"></path>
+          </g>
+
+          <!-- ネギ（1〜3盛り） -->
+          <g class="topping-unit" data-svg-topping="negi" data-level="1">
+            <circle cx="122" cy="82" r="6" fill="#5D704A" stroke="#2B2420" stroke-width="1.2"></circle>
+            <circle cx="122" cy="82" r="2.2" fill="#F5EFE6"></circle>
+            <circle cx="133" cy="80" r="5.5" fill="#6F8259" stroke="#2B2420" stroke-width="1.2"></circle>
+            <circle cx="133" cy="80" r="2" fill="#F5EFE6"></circle>
+          </g>
+          <g class="topping-unit" data-svg-topping="negi" data-level="2">
+            <circle cx="128" cy="90" r="6" fill="#5D704A" stroke="#2B2420" stroke-width="1.2"></circle>
+            <circle cx="128" cy="90" r="2.2" fill="#F5EFE6"></circle>
+            <circle cx="141" cy="88" r="5.5" fill="#6F8259" stroke="#2B2420" stroke-width="1.2"></circle>
+            <circle cx="141" cy="88" r="2" fill="#F5EFE6"></circle>
+          </g>
+          <g class="topping-unit" data-svg-topping="negi" data-level="3">
+            <circle cx="115" cy="91" r="5.5" fill="#6F8259" stroke="#2B2420" stroke-width="1.2"></circle>
+            <circle cx="115" cy="91" r="2" fill="#F5EFE6"></circle>
+            <circle cx="148" cy="80" r="5.5" fill="#5D704A" stroke="#2B2420" stroke-width="1.2"></circle>
+            <circle cx="148" cy="80" r="2" fill="#F5EFE6"></circle>
+          </g>
+        </svg>
+
+        <!-- 追加注文 SVG（お盆） -->
+        <svg id="svgSide" class="stage-svg hidden" viewBox="0 0 220 170" role="img" aria-label="追加注文のお盆">
+          <ellipse cx="110" cy="144" rx="92" ry="16" fill="rgba(43,36,32,0.12)"></ellipse>
+          <rect x="16" y="24" width="188" height="122" rx="18" fill="#2B2420"></rect>
+          <rect x="24" y="30" width="172" height="110" rx="13" fill="#F5EFE6" stroke="#8F3A2B" stroke-width="2.5"></rect>
+
+          <!-- 左上：チャーハン -->
+          <g id="svgSideFriedRice" class="side-unit" data-svg-side="friedRice">
+            <ellipse cx="70" cy="68" rx="34" ry="18" fill="#FBF8F3" stroke="#2B2420" stroke-width="2.4"></ellipse>
+            <path d="M44 68 C46 42 94 42 96 68 Z" fill="#D4AA6A" stroke="#2B2420" stroke-width="2"></path>
+            <circle cx="62" cy="56" r="2.4" fill="#8F3A2B"></circle>
+            <circle cx="76" cy="54" r="2.4" fill="#5D704A"></circle>
+            <circle cx="70" cy="62" r="2.2" fill="#8F3A2B"></circle>
+          </g>
+
+          <!-- 右上：餃子 -->
+          <g id="svgSideGyoza" class="side-unit" data-svg-side="gyoza">
+            <ellipse cx="150" cy="68" rx="34" ry="18" fill="#FBF8F3" stroke="#2B2420" stroke-width="2.4"></ellipse>
+            <path d="M126 70 Q134 52 144 70 Z" fill="#E8C98F" stroke="#2B2420" stroke-width="1.8"></path>
+            <path d="M129 70 L141 70" stroke="#8F3A2B" stroke-width="3" stroke-linecap="round"></path>
+            <path d="M142 71 Q150 51 160 71 Z" fill="#E8C98F" stroke="#2B2420" stroke-width="1.8"></path>
+            <path d="M145 71 L157 71" stroke="#8F3A2B" stroke-width="3" stroke-linecap="round"></path>
+            <path d="M158 70 Q166 52 176 70 Z" fill="#E8C98F" stroke="#2B2420" stroke-width="1.8"></path>
+            <path d="M161 70 L173 70" stroke="#8F3A2B" stroke-width="3" stroke-linecap="round"></path>
+          </g>
+
+          <!-- 左下：お冷 -->
+          <g id="svgSideWater" class="side-unit" data-svg-side="water">
+            <polygon points="54,84 86,84 82,128 58,128" fill="#FBF8F3" stroke="#2B2420" stroke-width="2.4"></polygon>
+            <polygon points="56,96 84,96 81,126 59,126" fill="#E6E1D8"></polygon>
+            <ellipse cx="70" cy="84" rx="16" ry="4.5" fill="#FBF8F3" stroke="#2B2420" stroke-width="2"></ellipse>
+            <rect x="61" y="100" width="7" height="7" rx="1.5" fill="#FBF8F3" stroke="#665B54" stroke-width="1.2"></rect>
+            <rect x="71" y="103" width="7" height="7" rx="1.5" fill="#FBF8F3" stroke="#665B54" stroke-width="1.2"></rect>
+          </g>
+
+          <!-- 右下：替え玉 -->
+          <g id="svgSideKaedama" class="side-unit" data-svg-side="kaedama">
+            <ellipse cx="150" cy="114" rx="34" ry="16" fill="#FBF8F3" stroke="#2B2420" stroke-width="2.4"></ellipse>
+            <ellipse cx="150" cy="110" rx="25" ry="12" fill="#E8C98F" stroke="#B68443" stroke-width="1.8"></ellipse>
+            <path d="M132 109 Q142 101 152 109 T170 109" fill="none" stroke="#B68443" stroke-width="2" stroke-linecap="round"></path>
+            <path d="M130 114 Q142 107 154 114 T170 114" fill="none" stroke="#B68443" stroke-width="2" stroke-linecap="round"></path>
+          </g>
+        </svg>
+
+        <div id="feedback" class="feedback" aria-live="polite">具材を選んで提供してください</div>
+      </div>
+
+      <!-- ラーメン操作エリア -->
+      <div id="ramenControls" class="control-block">
+        <div class="toppings-grid" role="group" aria-label="トッピング選択">
+          <button type="button" class="btn btn-topping" data-topping="chashu">
+            <span>チャーシュー</span>
+            <span class="count-badge">0 / 3</span>
+          </button>
+          <button type="button" class="btn btn-topping" data-topping="nori">
+            <span>海苔</span>
+            <span class="count-badge">0 / 3</span>
+          </button>
+          <button type="button" class="btn btn-topping" data-topping="negi">
+            <span>ネギ</span>
+            <span class="count-badge">0 / 3</span>
+          </button>
+          <button type="button" class="btn btn-topping" data-topping="menma">
+            <span>メンマ</span>
+            <span class="count-badge">0 / 3</span>
+          </button>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" id="btnClear" class="btn btn-sub">やり直す</button>
+          <button type="button" id="btnServe" class="btn btn-primary btn-serve">提供する</button>
+        </div>
+      </div>
+
+      <!-- 追加注文操作エリア -->
+      <div id="sideControls" class="control-block hidden" role="group" aria-label="追加注文の選択と提供">
+        <div class="side-grid">
+          <button type="button" id="btnSideFriedRice" class="btn btn-side" data-side="friedRice" aria-pressed="false">
+            <span>チャーハン</span>
+            <span class="side-badge">未選択</span>
+          </button>
+          <button type="button" id="btnSideGyoza" class="btn btn-side" data-side="gyoza" aria-pressed="false">
+            <span>餃子</span>
+            <span class="side-badge">未選択</span>
+          </button>
+          <button type="button" id="btnSideWater" class="btn btn-side hidden" data-side="water" aria-pressed="false">
+            <span>お冷</span>
+            <span class="side-badge">未選択</span>
+          </button>
+          <button type="button" id="btnSideKaedama" class="btn btn-side hidden" data-side="kaedama" aria-pressed="false">
+            <span>替え玉</span>
+            <span class="side-badge">未選択</span>
+          </button>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" id="btnSideClear" class="btn btn-sub">やり直す</button>
+          <button type="button" id="btnSideServe" class="btn btn-primary btn-serve">提供する</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 終了画面 -->
+    <section id="screenEnd" class="screen" aria-label="終了画面">
+      <div class="result-score-box">
+        <div class="result-score-label">本日の営業結果（最終スコア）</div>
+        <div id="resultScore" class="result-score-value">0点</div>
+      </div>
+
+      <div class="result-details">
+        <div class="stat-box">
+          <span class="stat-label">ラーメン提供</span>
+          <span id="resultServed" class="stat-value">0杯</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">最大コンボ</span>
+          <span id="resultMaxCombo" class="stat-value">0連続</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">追加注文提供</span>
+          <span id="resultSide" class="stat-value">0品</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">時間超過</span>
+          <span id="resultLate" class="stat-value">0回</span>
+        </div>
+      </div>
+
+      <div class="share-preview-wrap">
+        <img id="scoreCardPreview" class="share-preview-img" alt="スコア結果画像プレビュー">
+        <p id="shareStatus" class="share-status"></p>
+      </div>
+
+      <div class="end-actions">
+        <button type="button" id="btnShareX" class="btn btn-dark btn-serve">Xに投稿する</button>
+        <button type="button" id="btnRetry" class="btn btn-primary btn-serve">もう一度</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 遊び方モーダル -->
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalHowtoTitle">
+    <div class="modal-card">
+      <h2 id="modalHowtoTitle" class="howto-title">遊び方</h2>
+      <ul class="howto-lines">
+        <li>1. 注文通りに4種の具材（同一最大3個）を選び、制限時間30秒内で提供します。</li>
+        <li>2. 3秒以内の早出しでボーナス点と1秒追加、10秒超過（2000点以上は5秒）で減点し次の客へ移ります。</li>
+        <li>3. 700点以上で追加注文（1200点以上で4種・最大2点）を2秒以内に成功すると加点と3秒追加されます。</li>
+      </ul>
+      <p id="modalPauseNote" class="modal-note"></p>
+      <button type="button" id="btnCloseHelp" class="btn btn-primary">閉じる</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  const TOPPINGS = [
+    { id: "chashu", label: "チャーシュー" },
+    { id: "nori", label: "海苔" },
+    { id: "negi", label: "ネギ" },
+    { id: "menma", label: "メンマ" }
+  ];
+
+  const SIDES_LIST = [
+    { id: "friedRice", label: "チャーハン" },
+    { id: "gyoza", label: "餃子" },
+    { id: "water", label: "お冷" },
+    { id: "kaedama", label: "替え玉" }
+  ];
+
+  const SHARE_URL = "https://cosmic-pastelito-58ae3b.netlify.app";
+
+  const MAX_PER_TOPPING = 3;
+  const INITIAL_TIME = 30.0;
+  const FAST_LIMIT = 3.0;
+  const LATE_LIMIT_NORMAL = 10.0;
+  const LATE_LIMIT_HARD = 5.0;
+  const HARD_LIMIT_SCORE = 2000;
+  const SIDE_LIMIT = 2.0;
+  const SIDE_TRIGGER_SCORE = 700;
+  const SIDE_EXPAND_SCORE = 1200;
+  const SIDE_APPEAR_RATE = 0.65;
+
+  const RAMEN_BASE_SCORE = 80;
+  const RAMEN_PER_ITEM_SCORE = 30;
+  const FAST_BONUS_SCORE = 50;
+  const FAST_BONUS_TIME = 1.0;
+
+  const SIDE_BASE_SCORE = 60;
+  const SIDE_PER_ITEM_SCORE = 40;
+  const SIDE_SUCCESS_TIME = 3.0;
+
+  const LATE_PENALTY = 50;
+  const MISS_PENALTY = 30;
+  const BUTTON_DEBOUNCE_MS = 65;
+
+  const state = {
+    phase: "start", // "start" | "playing" | "paused" | "ended"
+    subPhase: "ramen", // "ramen" | "side"
+    remainingTime: INITIAL_TIME,
+    orderElapsed: 0,
+    currentRamenLimit: LATE_LIMIT_NORMAL,
+    score: 0,
+    servedCount: 0,
+    fastCount: 0,
+    sideServedCount: 0,
+    lateCount: 0,
+    combo: 0,
+    maxCombo: 0,
+    orderIndex: 0,
+    sideShownOnce: false,
+    expandedSideAvailable: false,
+    currentOrder: {},
+    currentSideOrder: new Set(),
+    selectedSides: new Set(),
+    lastOrderKey: "",
+    selected: {},
+    lastTapByKey: {},
+    actionLocked: false,
+    shareLocked: false,
+    scoreCardDataUrl: "",
+    scoreCardFile: null,
+    rafId: null,
+    lastTimestamp: 0,
+    lockTimerId: null
+  };
+
+  // --- Web Audio API Sound Effects ---
+  let audioCtx = null;
+
+  function getAudioContext() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        audioCtx = new Ctx();
+      }
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(function () {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, startOffset, duration, type, gainValue, endFreq) {
+    const ctx = getAudioContext();
+    if (!ctx) {
+      return;
+    }
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || "triangle";
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+    }
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(gainValue || 0.12, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playSoundTap() {
+    playTone(540, 0, 0.06, "triangle", 0.11, 680);
+  }
+
+  function playSoundClear() {
+    playTone(440, 0, 0.07, "sine", 0.1, 330);
+  }
+
+  function playSoundStart() {
+    playTone(392.0, 0, 0.11, "triangle", 0.14);
+    playTone(523.25, 0.09, 0.18, "triangle", 0.16);
+  }
+
+  function playSoundServeOk() {
+    playTone(523.25, 0, 0.1, "triangle", 0.14);
+    playTone(783.99, 0.08, 0.18, "triangle", 0.15);
+  }
+
+  function playSoundServeFast() {
+    playTone(523.25, 0, 0.08, "triangle", 0.14);
+    playTone(659.25, 0.06, 0.08, "triangle", 0.14);
+    playTone(783.99, 0.12, 0.09, "triangle", 0.15);
+    playTone(1046.5, 0.18, 0.22, "triangle", 0.16);
+  }
+
+  function playSoundFail() {
+    playTone(196.0, 0, 0.14, "sawtooth", 0.09, 175.0);
+    playTone(146.83, 0.12, 0.22, "sawtooth", 0.09, 130.81);
+  }
+
+  function playSoundEnd() {
+    playTone(783.99, 0, 0.14, "triangle", 0.13);
+    playTone(659.25, 0.12, 0.14, "triangle", 0.13);
+    playTone(523.25, 0.24, 0.28, "triangle", 0.14);
+  }
+
+  // --- DOM Elements ---
+  const screenStart = document.getElementById("screenStart");
+  const screenPlay = document.getElementById("screenPlay");
+  const screenEnd = document.getElementById("screenEnd");
+
+  const btnHelp = document.getElementById("btnHelp");
+  const btnStart = document.getElementById("btnStart");
+  const btnClear = document.getElementById("btnClear");
+  const btnServe = document.getElementById("btnServe");
+  const btnSideClear = document.getElementById("btnSideClear");
+  const btnSideServe = document.getElementById("btnSideServe");
+  const btnRetry = document.getElementById("btnRetry");
+  const btnShareX = document.getElementById("btnShareX");
+  const btnCloseHelp = document.getElementById("btnCloseHelp");
+
+  const btnSideFriedRice = document.getElementById("btnSideFriedRice");
+  const btnSideGyoza = document.getElementById("btnSideGyoza");
+  const btnSideWater = document.getElementById("btnSideWater");
+  const btnSideKaedama = document.getElementById("btnSideKaedama");
+
+  const helpModal = document.getElementById("helpModal");
+  const modalPauseNote = document.getElementById("modalPauseNote");
+
+  const statTime = document.getElementById("statTime");
+  const statScore = document.getElementById("statScore");
+  const statServed = document.getElementById("statServed");
+  const statCombo = document.getElementById("statCombo");
+
+  const orderCard = document.getElementById("orderCard");
+  const orderNumber = document.getElementById("orderNumber");
+  const orderElapsedEl = document.getElementById("orderElapsed");
+  const orderBarFill = document.getElementById("orderBarFill");
+  const orderBarMark = document.getElementById("orderBarMark");
+  const orderTags = document.getElementById("orderTags");
+  const feedbackEl = document.getElementById("feedback");
+
+  const svgBowl = document.getElementById("svgBowl");
+  const svgSide = document.getElementById("svgSide");
+
+  const ramenControls = document.getElementById("ramenControls");
+  const sideControls = document.getElementById("sideControls");
+
+  const resultScore = document.getElementById("resultScore");
+  const resultServed = document.getElementById("resultServed");
+  const resultMaxCombo = document.getElementById("resultMaxCombo");
+  const resultSide = document.getElementById("resultSide");
+  const resultLate = document.getElementById("resultLate");
+  const scoreCardPreview = document.getElementById("scoreCardPreview");
+  const shareStatus = document.getElementById("shareStatus");
+
+  const toppingButtons = Array.from(document.querySelectorAll(".btn-topping"));
+  const sideButtons = [btnSideFriedRice, btnSideGyoza, btnSideWater, btnSideKaedama];
+  const svgToppingUnits = Array.from(document.querySelectorAll(".topping-unit"));
+  const svgSideUnits = Array.from(document.querySelectorAll(".side-unit"));
+
+  function createEmptyCounts() {
+    const obj = {};
+    TOPPINGS.forEach(function (item) {
+      obj[item.id] = 0;
+    });
+    return obj;
+  }
+
+  function showScreen(target) {
+    screenStart.classList.toggle("active", target === "start");
+    screenPlay.classList.toggle("active", target === "playing" || target === "paused");
+    screenEnd.classList.toggle("active", target === "ended");
+  }
+
+  function setSubPhaseUI(mode) {
+    const isSide = mode === "side";
+    orderCard.classList.toggle("side-mode", isSide);
+    orderBarMark.classList.toggle("hidden", isSide);
+    svgBowl.classList.toggle("hidden", isSide);
+    svgSide.classList.toggle("hidden", !isSide);
+    ramenControls.classList.toggle("hidden", isSide);
+    sideControls.classList.toggle("hidden", !isSide);
+  }
+
+  function setActionLock(locked) {
+    state.actionLocked = locked;
+    btnServe.disabled = locked;
+    btnClear.disabled = locked;
+    btnSideServe.disabled = locked;
+    btnSideClear.disabled = locked;
+    toppingButtons.forEach(function (btn) {
+      btn.disabled = locked;
+    });
+    sideButtons.forEach(function (btn) {
+      btn.disabled = locked;
+    });
+  }
+
+  function setFeedback(text, tone) {
+    feedbackEl.textContent = text;
+    feedbackEl.className = "feedback" + (tone ? " " + tone : "");
+  }
+
+  function recordSuccessCombo() {
+    state.combo += 1;
+    if (state.combo > state.maxCombo) {
+      state.maxCombo = state.combo;
+    }
+  }
+
+  function resetCombo() {
+    state.combo = 0;
+  }
+
+  function clearBowl() {
+    state.selected = createEmptyCounts();
+    updateToppingUI();
+  }
+
+  function clearSideTray() {
+    state.selectedSides.clear();
+    updateSideUI();
+  }
+
+  function updateToppingUI() {
+    TOPPINGS.forEach(function (item) {
+      const count = state.selected[item.id] || 0;
+      const btn = toppingButtons.find(function (b) {
+        return b.dataset.topping === item.id;
+      });
+      if (btn) {
+        btn.classList.toggle("selected", count > 0);
+        btn.setAttribute("aria-label", item.label + " " + count + "個選択中");
+        const badge = btn.querySelector(".count-badge");
+        if (badge) {
+          badge.textContent = count + " / " + MAX_PER_TOPPING;
+        }
+      }
+    });
+
+    svgToppingUnits.forEach(function (unit) {
+      const id = unit.dataset.svgTopping;
+      const level = Number(unit.dataset.level);
+      const count = state.selected[id] || 0;
+      unit.classList.toggle("visible", count >= level);
+    });
+  }
+
+  function updateSideUI() {
+    sideButtons.forEach(function (btn) {
+      const sideId = btn.dataset.side;
+      const isOn = state.selectedSides.has(sideId);
+      btn.classList.toggle("selected", isOn);
+      btn.setAttribute("aria-pressed", isOn ? "true" : "false");
+      const badge = btn.querySelector(".side-badge");
+      if (badge) {
+        badge.textContent = isOn ? "選択中" : "未選択";
+      }
+    });
+
+    svgSideUnits.forEach(function (unit) {
+      const sideId = unit.dataset.svgSide;
+      unit.classList.toggle("visible", state.selectedSides.has(sideId));
+    });
+  }
+
+  function buildRandomRamenOrder() {
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const counts = createEmptyCounts();
+      const totalItems = 1 + Math.floor(Math.random() * 5);
+      for (let i = 0; i < totalItems; i++) {
+        const available = TOPPINGS.filter(function (item) {
+          return counts[item.id] < MAX_PER_TOPPING;
+        });
+        const pick = available[Math.floor(Math.random() * available.length)];
+        counts[pick.id] += 1;
+      }
+      const key = TOPPINGS.map(function (t) { return counts[t.id]; }).join("-");
+      if (key !== state.lastOrderKey) {
+        return { counts: counts, key: key };
+      }
+    }
+    const fallback = createEmptyCounts();
+    fallback.chashu = 1;
+    fallback.negi = 2;
+    return { counts: fallback, key: "1-0-2-0" };
+  }
+
+  function getRamenOrderItemCount() {
+    let total = 0;
+    TOPPINGS.forEach(function (item) {
+      total += state.currentOrder[item.id] || 0;
+    });
+    return total;
+  }
+
+  function generateRamenOrder() {
+    const generated = buildRandomRamenOrder();
+    state.subPhase = "ramen";
+    state.currentOrder = generated.counts;
+    state.currentSideOrder.clear();
+    state.lastOrderKey = generated.key;
+    state.orderIndex += 1;
+    state.orderElapsed = 0;
+    state.currentRamenLimit = state.score >= HARD_LIMIT_SCORE ? LATE_LIMIT_HARD : LATE_LIMIT_NORMAL;
+
+    orderBarMark.style.left = ((FAST_LIMIT / state.currentRamenLimit) * 100) + "%";
+
+    setSubPhaseUI("ramen");
+    orderNumber.textContent = state.currentRamenLimit === LATE_LIMIT_HARD
+      ? "第" + state.orderIndex + "杯目のご注文（制限5秒）"
+      : "第" + state.orderIndex + "杯目のご注文";
+    orderTags.innerHTML = "";
+
+    TOPPINGS.forEach(function (item) {
+      const qty = state.currentOrder[item.id];
+      if (qty > 0) {
+        const span = document.createElement("span");
+        span.className = "order-tag";
+        const nameNode = document.createTextNode(item.label + " ");
+        const countSpan = document.createElement("span");
+        countSpan.className = "order-tag-count";
+        countSpan.textContent = "×" + qty;
+        span.appendChild(nameNode);
+        span.appendChild(countSpan);
+        orderTags.appendChild(span);
+      }
+    });
+
+    clearBowl();
+    updateOrderTimerUI();
+  }
+
+  function generateSideOrder() {
+    const expanded = state.score >= SIDE_EXPAND_SCORE;
+    state.expandedSideAvailable = expanded;
+
+    const pool = expanded
+      ? ["friedRice", "gyoza", "water", "kaedama"]
+      : ["friedRice", "gyoza"];
+
+    let countToPick = 1;
+    if (expanded) {
+      countToPick = Math.random() < 0.55 ? 2 : 1;
+    }
+
+    const shuffled = pool.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = shuffled[i];
+      shuffled[i] = shuffled[j];
+      shuffled[j] = tmp;
+    }
+
+    state.subPhase = "side";
+    state.currentSideOrder = new Set(shuffled.slice(0, countToPick));
+    state.orderElapsed = 0;
+    state.sideShownOnce = true;
+
+    btnSideWater.classList.toggle("hidden", !expanded);
+    btnSideKaedama.classList.toggle("hidden", !expanded);
+
+    clearSideTray();
+    setSubPhaseUI("side");
+
+    orderNumber.textContent = countToPick === 2
+      ? "追加注文（2品・各1点）"
+      : "追加注文";
+    orderTags.innerHTML = "";
+
+    SIDES_LIST.forEach(function (side) {
+      if (state.currentSideOrder.has(side.id)) {
+        const span = document.createElement("span");
+        span.className = "order-tag side-tag";
+        span.textContent = side.label + " ×1";
+        orderTags.appendChild(span);
+      }
+    });
+
+    updateOrderTimerUI();
+    setFeedback("追加注文を選んで2秒以内に提供してください（失敗時減点なし）", "bonus");
+  }
+
+  function updateStatsUI() {
+    const timeDisplay = Math.max(0, state.remainingTime).toFixed(1) + "秒";
+    statTime.textContent = timeDisplay;
+    statTime.classList.toggle("warning", state.remainingTime <= 8.0);
+    statScore.textContent = String(state.score);
+    statServed.textContent = state.servedCount + "杯";
+    statCombo.textContent = state.combo + "連続";
+    statCombo.classList.toggle("combo-hot", state.combo >= 3);
+  }
+
+  function updateOrderTimerUI() {
+    const elapsed = state.orderElapsed;
+    if (state.subPhase === "side") {
+      const remain = Math.max(0, SIDE_LIMIT - elapsed);
+      const ratio = Math.min(100, (elapsed / SIDE_LIMIT) * 100);
+      orderBarFill.style.width = ratio + "%";
+      orderBarFill.className = remain <= 0.7 ? "order-bar-fill late" : "order-bar-fill";
+      orderElapsedEl.className = remain <= 0.7 ? "order-timer-text late" : "order-timer-text";
+      orderElapsedEl.textContent = "残り " + remain.toFixed(1) + "秒";
+      return;
+    }
+
+    const limit = state.currentRamenLimit;
+    const ratio = Math.min(100, (elapsed / limit) * 100);
+    orderBarFill.style.width = ratio + "%";
+
+    if (elapsed <= FAST_LIMIT) {
+      orderBarFill.className = "order-bar-fill";
+      orderElapsedEl.className = "order-timer-text";
+      orderElapsedEl.textContent = "経過 " + elapsed.toFixed(1) + "秒 / " + limit + "秒（早出し圏内）";
+    } else if (elapsed < limit) {
+      orderBarFill.className = "order-bar-fill normal";
+      orderElapsedEl.className = "order-timer-text";
+      orderElapsedEl.textContent = "経過 " + elapsed.toFixed(1) + "秒 / " + limit + "秒（通常提供）";
+    } else {
+      orderBarFill.className = "order-bar-fill late";
+      orderElapsedEl.className = "order-timer-text late";
+      orderElapsedEl.textContent = "経過 " + limit.toFixed(1) + "秒（時間超過）";
+    }
+  }
+
+  function isRamenOrderMatched() {
+    return TOPPINGS.every(function (item) {
+      return (state.selected[item.id] || 0) === (state.currentOrder[item.id] || 0);
+    });
+  }
+
+  function isSideOrderMatched() {
+    if (state.selectedSides.size !== state.currentSideOrder.size) {
+      return false;
+    }
+    for (const id of state.currentSideOrder) {
+      if (!state.selectedSides.has(id)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function stopLoop() {
+    if (state.rafId !== null) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+  }
+
+  function clearLockTimer() {
+    if (state.lockTimerId !== null) {
+      clearTimeout(state.lockTimerId);
+      state.lockTimerId = null;
+    }
+  }
+
+  function scheduleNextCustomer(delayMs) {
+    clearLockTimer();
+    state.lockTimerId = setTimeout(function () {
+      state.lockTimerId = null;
+      if (state.phase === "playing") {
+        generateRamenOrder();
+        setActionLock(false);
+      }
+    }, delayMs);
+  }
+
+  function handleOrderTimeout() {
+    if (state.phase !== "playing" || state.actionLocked) {
+      return;
+    }
+    setActionLock(true);
+    state.lateCount += 1;
+    resetCombo();
+    playSoundFail();
+
+    if (state.subPhase === "side") {
+      updateStatsUI();
+      setFeedback("追加注文が間に合いませんでした（減点なし）次の客へ", "penalty");
+      scheduleNextCustomer(360);
+    } else {
+      state.score -= LATE_PENALTY;
+      updateStatsUI();
+      setFeedback(state.currentRamenLimit + "秒超過で減点（-" + LATE_PENALTY + "点）次の客へ", "penalty");
+      scheduleNextCustomer(360);
+    }
+  }
+
+  function tick(timestamp) {
+    if (state.phase !== "playing") {
+      return;
+    }
+    if (!state.lastTimestamp) {
+      state.lastTimestamp = timestamp;
+    }
+    const deltaSec = Math.min(0.25, (timestamp - state.lastTimestamp) / 1000);
+    state.lastTimestamp = timestamp;
+
+    state.remainingTime -= deltaSec;
+    if (state.remainingTime <= 0) {
+      state.remainingTime = 0;
+      updateStatsUI();
+      endGame();
+      return;
+    }
+
+    if (!state.actionLocked) {
+      state.orderElapsed += deltaSec;
+      const limit = state.subPhase === "side" ? SIDE_LIMIT : state.currentRamenLimit;
+      if (state.orderElapsed >= limit) {
+        state.orderElapsed = limit;
+        updateOrderTimerUI();
+        handleOrderTimeout();
+      }
+    }
+
+    updateStatsUI();
+    updateOrderTimerUI();
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  // --- Score Card Canvas & Web Share / Fallback ---
+  function createScoreCardCanvas() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#F5EFE6";
+    ctx.fillRect(0, 0, 1200, 630);
+
+    ctx.fillStyle = "#FBF8F3";
+    ctx.strokeStyle = "#2B2420";
+    ctx.lineWidth = 6;
+    ctx.fillRect(48, 44, 1104, 542);
+    ctx.strokeRect(48, 44, 1104, 542);
+
+    ctx.strokeStyle = "#8F3A2B";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(64, 60, 1072, 510);
+
+    ctx.fillStyle = "#8F3A2B";
+    ctx.fillRect(92, 88, 1016, 72);
+    ctx.fillStyle = "#FBF8F3";
+    ctx.font = "bold 36px 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("ドタバタラーメン店物語", 600, 124);
+
+    ctx.fillStyle = "#665B54";
+    ctx.font = "bold 28px 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif";
+    ctx.fillText("本日の営業結果", 600, 214);
+
+    ctx.fillStyle = "#8F3A2B";
+    ctx.font = "bold 104px 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif";
+    ctx.fillText(state.score + "点", 600, 306);
+
+    ctx.strokeStyle = "rgba(43, 36, 32, 0.22)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(110, 384);
+    ctx.lineTo(1090, 384);
+    ctx.stroke();
+
+    const stats = [
+      { label: "ラーメン提供", val: state.servedCount + "杯" },
+      { label: "最大コンボ", val: state.maxCombo + "連続" },
+      { label: "追加注文提供", val: state.sideServedCount + "品" },
+      { label: "時間超過", val: state.lateCount + "回" }
+    ];
+    const colWidth = 980 / 4;
+    stats.forEach(function (item, idx) {
+      const cx = 110 + colWidth * idx + colWidth / 2;
+      ctx.fillStyle = "#665B54";
+      ctx.font = "bold 22px 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif";
+      ctx.fillText(item.label, cx, 424);
+
+      ctx.fillStyle = "#2B2420";
+      ctx.font = "bold 36px 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif";
+      ctx.fillText(item.val, cx, 470);
+    });
+
+    ctx.fillStyle = "#B68443";
+    ctx.font = "bold 22px 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif";
+    ctx.fillText(SHARE_URL, 600, 536);
+
+    return canvas;
+  }
+
+  function dataUrlToFile(dataUrl, fileName) {
+    try {
+      const parts = dataUrl.split(",");
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : "image/png";
+      const binary = atob(parts[1]);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new File([bytes], fileName, { type: mime });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function canShareImageFile(file) {
+    if (!file || typeof navigator.share !== "function" || typeof navigator.canShare !== "function") {
+      return false;
+    }
+    try {
+      return navigator.canShare({ files: [file] });
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getShareText() {
+    return (
+      "【ドタバタラーメン店物語】\n" +
+      "本日の営業結果は" + state.score + "点でした！\n\n" +
+      SHARE_URL
+    );
+  }
+
+  function fallbackDownloadAndOpenX(dataUrl, fileName, text) {
+    const link = document.createElement("a");
+    link.href = dataUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    const webIntentUrl = "https://x.com/intent/tweet?text=" + encodeURIComponent(text);
+    window.open(webIntentUrl, "_blank", "noopener,noreferrer");
+    shareStatus.textContent = "スコア画像を保存し、Xの投稿画面を開きました。画像を添付して投稿してください。";
+  }
+
+  function unlockShareButton(delayMs) {
+    setTimeout(function () {
+      state.shareLocked = false;
+      if (state.phase === "ended") {
+        btnShareX.disabled = false;
+      }
+    }, delayMs);
+  }
+
+  function handleShareToX() {
+    if (state.phase !== "ended" || state.shareLocked) {
+      return;
+    }
+    state.shareLocked = true;
+    btnShareX.disabled = true;
+    playSoundTap();
+
+    const fileName = "ramen-score-" + state.score + ".png";
+    if (!state.scoreCardDataUrl) {
+      const canvas = createScoreCardCanvas();
+      state.scoreCardDataUrl = canvas.toDataURL("image/png");
+    }
+    const file = state.scoreCardFile || dataUrlToFile(state.scoreCardDataUrl, fileName);
+    state.scoreCardFile = file;
+
+    const text = getShareText();
+
+    // 対応端末（Web Share API で画像ファイル共有可能）は共有メニューへ直接渡す
+    if (canShareImageFile(file)) {
+      shareStatus.textContent = "共有メニューを開いています。";
+      navigator.share({
+        files: [file],
+        text: text
+      }).then(function () {
+        shareStatus.textContent = "共有メニューへ画像と文面を渡しました。";
+        unlockShareButton(500);
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") {
+          shareStatus.textContent = "共有をキャンセルしました。";
+          unlockShareButton(350);
+        } else {
+          // 共有メニュー起動不可時は非対応端末と同様に保存＋X投稿画面へフォールバック
+          fallbackDownloadAndOpenX(state.scoreCardDataUrl, fileName, text);
+          unlockShareButton(700);
+        }
+      });
+      return;
+    }
+
+    // 非対応のPC等では画像を自動保存したうえでX投稿画面を開く
+    fallbackDownloadAndOpenX(state.scoreCardDataUrl, fileName, text);
+    unlockShareButton(700);
+  }
+
+  // --- Game Lifecycle ---
+  function startGame() {
+    if (state.phase === "playing" || state.actionLocked) {
+      return;
+    }
+    btnStart.disabled = true;
+    btnRetry.disabled = true;
+
+    playSoundStart();
+    stopLoop();
+    clearLockTimer();
+
+    state.phase = "playing";
+    state.subPhase = "ramen";
+    state.remainingTime = INITIAL_TIME;
+    state.orderElapsed = 0;
+    state.currentRamenLimit = LATE_LIMIT_NORMAL;
+    state.score = 0;
+    state.servedCount = 0;
+    state.fastCount = 0;
+    state.sideServedCount = 0;
+    state.lateCount = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.orderIndex = 0;
+    state.sideShownOnce = false;
+    state.expandedSideAvailable = false;
+    state.lastOrderKey = "";
+    state.lastTimestamp = 0;
+    state.lastTapByKey = {};
+    state.shareLocked = false;
+    state.scoreCardDataUrl = "";
+    state.scoreCardFile = null;
+    shareStatus.textContent = "";
+
+    setActionLock(false);
+    showScreen("playing");
+    generateRamenOrder();
+    updateStatsUI();
+    setFeedback("ご注文通りに具材を選んでください", "");
+
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  function endGame() {
+    if (state.phase === "ended") {
+      return;
+    }
+    state.phase = "ended";
+    stopLoop();
+    clearLockTimer();
+    setActionLock(false);
+    playSoundEnd();
+
+    resultScore.textContent = state.score + "点";
+    resultServed.textContent = state.servedCount + "杯";
+    resultMaxCombo.textContent = state.maxCombo + "連続";
+    resultSide.textContent = state.sideServedCount + "品";
+    resultLate.textContent = state.lateCount + "回";
+
+    const fileName = "ramen-score-" + state.score + ".png";
+    const canvas = createScoreCardCanvas();
+    state.scoreCardDataUrl = canvas.toDataURL("image/png");
+    state.scoreCardFile = dataUrlToFile(state.scoreCardDataUrl, fileName);
+    scoreCardPreview.src = state.scoreCardDataUrl;
+
+    if (canShareImageFile(state.scoreCardFile)) {
+      shareStatus.textContent = "ボタンを押すと共有メニューへ画像と文面を渡します。";
+    } else {
+      shareStatus.textContent = "ボタンを押すと画像を保存し、Xの投稿画面を開きます。";
+    }
+
+    btnShareX.disabled = false;
+    btnRetry.disabled = false;
+    btnStart.disabled = false;
+    showScreen("ended");
+  }
+
+  function shouldTriggerSideOrder() {
+    if (state.score < SIDE_TRIGGER_SCORE) {
+      return false;
+    }
+    if (!state.sideShownOnce) {
+      return true;
+    }
+    return Math.random() < SIDE_APPEAR_RATE;
+  }
+
+  function handleServeRamen() {
+    if (state.phase !== "playing" || state.subPhase !== "ramen" || state.actionLocked) {
+      return;
+    }
+    setActionLock(true);
+
+    if (isRamenOrderMatched()) {
+      state.servedCount += 1;
+      recordSuccessCombo();
+
+      const itemCount = getRamenOrderItemCount();
+      const basePoints = RAMEN_BASE_SCORE + itemCount * RAMEN_PER_ITEM_SCORE;
+
+      if (state.orderElapsed <= FAST_LIMIT) {
+        const gained = basePoints + FAST_BONUS_SCORE;
+        state.score += gained;
+        state.remainingTime += FAST_BONUS_TIME;
+        state.fastCount += 1;
+        playSoundServeFast();
+        setFeedback(
+          "早出し成功（具材" + itemCount + "個）+" + gained + "点 / 時間+" + FAST_BONUS_TIME + "秒",
+          "bonus"
+        );
+      } else {
+        state.score += basePoints;
+        playSoundServeOk();
+        setFeedback("提供完了（具材" + itemCount + "個）+" + basePoints + "点", "ok");
+      }
+
+      updateStatsUI();
+
+      if (shouldTriggerSideOrder()) {
+        clearLockTimer();
+        state.lockTimerId = setTimeout(function () {
+          state.lockTimerId = null;
+          if (state.phase === "playing") {
+            generateSideOrder();
+            setActionLock(false);
+          }
+        }, 280);
+      } else {
+        scheduleNextCustomer(280);
+      }
+    } else {
+      resetCombo();
+      playSoundFail();
+      state.score -= MISS_PENALTY;
+      updateStatsUI();
+      setFeedback("注文と具材が異なります（-" + MISS_PENALTY + "点）", "penalty");
+      clearLockTimer();
+      state.lockTimerId = setTimeout(function () {
+        state.lockTimerId = null;
+        if (state.phase === "playing") {
+          setActionLock(false);
+        }
+      }, 260);
+    }
+  }
+
+  function handleServeSide() {
+    if (state.phase !== "playing" || state.subPhase !== "side" || state.actionLocked) {
+      return;
+    }
+    setActionLock(true);
+
+    if (isSideOrderMatched() && state.orderElapsed <= SIDE_LIMIT) {
+      const sideCount = state.currentSideOrder.size;
+      const gained = SIDE_BASE_SCORE + sideCount * SIDE_PER_ITEM_SCORE;
+      state.score += gained;
+      state.remainingTime += SIDE_SUCCESS_TIME;
+      state.sideServedCount += sideCount;
+      recordSuccessCombo();
+      playSoundServeFast();
+      setFeedback(
+        "追加注文成功（" + sideCount + "品）+" + gained + "点 / 時間+" + SIDE_SUCCESS_TIME + "秒",
+        "bonus"
+      );
+    } else {
+      resetCombo();
+      playSoundFail();
+      setFeedback("注文と異なる追加メニューでした（減点なし）次の客へ", "penalty");
+    }
+
+    updateStatsUI();
+    scheduleNextCustomer(300);
+  }
+
+  function isDebounced(key) {
+    const now = performance.now();
+    const lastTap = state.lastTapByKey[key] || 0;
+    if (now - lastTap < BUTTON_DEBOUNCE_MS) {
+      return true;
+    }
+    state.lastTapByKey[key] = now;
+    return false;
+  }
+
+  function handleCycleTopping(toppingId) {
+    if (state.phase !== "playing" || state.subPhase !== "ramen" || state.actionLocked) {
+      return;
+    }
+    if (isDebounced("top-" + toppingId)) {
+      return;
+    }
+    playSoundTap();
+    const current = state.selected[toppingId] || 0;
+    state.selected[toppingId] = current >= MAX_PER_TOPPING ? 0 : current + 1;
+    updateToppingUI();
+  }
+
+  function handleToggleSide(sideId) {
+    if (state.phase !== "playing" || state.subPhase !== "side" || state.actionLocked) {
+      return;
+    }
+    if (!state.expandedSideAvailable && (sideId === "water" || sideId === "kaedama")) {
+      return;
+    }
+    if (isDebounced("side-" + sideId)) {
+      return;
+    }
+    playSoundTap();
+    if (state.selectedSides.has(sideId)) {
+      state.selectedSides.delete(sideId);
+    } else {
+      state.selectedSides.add(sideId);
+    }
+    updateSideUI();
+  }
+
+  function handleClear() {
+    if (state.phase !== "playing" || state.subPhase !== "ramen" || state.actionLocked) {
+      return;
+    }
+    const hasAny = TOPPINGS.some(function (item) {
+      return (state.selected[item.id] || 0) > 0;
+    });
+    if (!hasAny) {
+      return;
+    }
+    playSoundClear();
+    clearBowl();
+    setFeedback("盛り付けをやり直します", "");
+  }
+
+  function handleSideClear() {
+    if (state.phase !== "playing" || state.subPhase !== "side" || state.actionLocked) {
+      return;
+    }
+    if (state.selectedSides.size === 0) {
+      return;
+    }
+    playSoundClear();
+    clearSideTray();
+    setFeedback("追加注文の選択をやり直します", "");
+  }
+
+  function openHelp() {
+    if (helpModal.classList.contains("open")) {
+      return;
+    }
+    playSoundTap();
+    if (state.phase === "playing") {
+      state.phase = "paused";
+      stopLoop();
+      modalPauseNote.textContent = "確認中はタイマーを一時停止しています。";
+    } else {
+      modalPauseNote.textContent = "";
+    }
+    helpModal.classList.add("open");
+    btnCloseHelp.focus();
+  }
+
+  function closeHelp() {
+    if (!helpModal.classList.contains("open")) {
+      return;
+    }
+    playSoundTap();
+    helpModal.classList.remove("open");
+    if (state.phase === "paused") {
+      state.phase = "playing";
+      state.lastTimestamp = 0;
+      state.rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  // --- Event Listeners ---
+  btnStart.addEventListener("click", startGame);
+  btnRetry.addEventListener("click", startGame);
+  btnServe.addEventListener("click", handleServeRamen);
+  btnClear.addEventListener("click", handleClear);
+  btnSideServe.addEventListener("click", handleServeSide);
+  btnSideClear.addEventListener("click", handleSideClear);
+  btnHelp.addEventListener("click", openHelp);
+  btnCloseHelp.addEventListener("click", closeHelp);
+  btnShareX.addEventListener("click", handleShareToX);
+
+  sideButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      handleToggleSide(btn.dataset.side);
+    });
+  });
+
+  helpModal.addEventListener("click", function (e) {
+    if (e.target === helpModal) {
+      closeHelp();
+    }
+  });
+
+  toppingButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      handleCycleTopping(btn.dataset.topping);
+    });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.repeat) {
+      return;
+    }
+    if (e.key === "Escape" && helpModal.classList.contains("open")) {
+      closeHelp();
+      return;
+    }
+    if (state.phase !== "playing" || state.actionLocked) {
+      return;
+    }
+    if (state.subPhase === "ramen") {
+      if (e.key === "1") handleCycleTopping("chashu");
+      else if (e.key === "2") handleCycleTopping("nori");
+      else if (e.key === "3") handleCycleTopping("negi");
+      else if (e.key === "4") handleCycleTopping("menma");
+      else if (e.key === "Enter") {
+        e.preventDefault();
+        handleServeRamen();
+      }
+    } else if (state.subPhase === "side") {
+      if (e.key === "1") handleToggleSide("friedRice");
+      else if (e.key === "2") handleToggleSide("gyoza");
+      else if (e.key === "3" && state.expandedSideAvailable) handleToggleSide("water");
+      else if (e.key === "4" && state.expandedSideAvailable) handleToggleSide("kaedama");
+      else if (e.key === "Enter") {
+        e.preventDefault();
+        handleServeSide();
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
